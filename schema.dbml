@@ -1,0 +1,42 @@
+// วางโค้ดนี้ที่ https://dbdiagram.io เพื่อสร้าง ER Diagram สำหรับรายงาน (ส่วนที่ 2.1)
+
+Table categories {
+  category_id integer [pk, increment]
+  category_name text [not null, unique]
+}
+
+Table customers {
+  customer_id integer [pk, increment]
+  full_name text [not null]
+  phone text [not null, unique]
+  email text [unique, note: 'NULL ได้']
+  joined_date text [not null]
+}
+
+Table menu_items {
+  item_id integer [pk, increment]
+  item_name text [not null, unique]
+  category_id integer [not null, ref: > categories.category_id]
+  price real [not null, note: 'CHECK price > 0']
+  is_available integer [not null, default: 1, note: '0 หรือ 1']
+}
+
+Table orders {
+  order_id integer [pk, increment]
+  customer_id integer [not null, ref: > customers.customer_id]
+  order_date text [not null]
+  status text [not null, default: 'Pending', note: 'Pending/Preparing/Completed/Cancelled']
+  payment_method text [not null, default: 'Cash', note: 'Cash/Card/QR']
+}
+
+Table order_items {
+  order_item_id integer [pk, increment]
+  order_id integer [not null, ref: > orders.order_id]
+  item_id integer [not null, ref: > menu_items.item_id]
+  quantity integer [not null, note: 'CHECK quantity > 0']
+  unit_price real [not null, note: 'ราคา ณ วันที่สั่ง']
+
+  indexes {
+    (order_id, item_id) [unique]
+  }
+}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'แก้ไข' if editing else 'เพิ่ม' }}ลูกค้า — Cafe Order System{% endblock %}
+{% block content %}
+<h1>{{ 'แก้ไข' if editing else 'เพิ่ม' }}ลูกค้า</h1>
+<div class="card form-narrow">
+  <form method="post">
+    <label for="full_name">ชื่อ-นามสกุล</label>
+    <input type="text" id="full_name" name="full_name" required
+           value="{{ cust.full_name if cust else '' }}">
+
+    <label for="phone">เบอร์โทร <span class="hint">(ห้ามซ้ำ)</span></label>
+    <input type="text" id="phone" name="phone" required
+           value="{{ cust.phone if cust else '' }}">
+
+    <label for="email">อีเมล <span class="hint">(ไม่บังคับ — ปล่อยว่างได้ = NULL, ถ้ากรอกห้ามซ้ำ)</span></label>
+    <input type="email" id="email" name="email"
+           value="{{ cust.email if cust and cust.email else '' }}">
+
+    <p style="margin-top:18px">
+      <button class="btn">บันทึก</button>
+      <a class="btn sec" href="{{ url_for('customers') }}">ยกเลิก</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

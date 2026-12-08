@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}ลูกค้า — Cafe Order System{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">ลูกค้า</h1>
+  <a class="btn" href="{{ url_for('customer_add') }}">+ เพิ่มลูกค้า</a>
+</div>
+<div class="card">
+  <p class="hint muted">JOIN: customers LEFT JOIN orders (นับจำนวนออเดอร์)</p>
+  <table>
+    <tr><th>ID</th><th>ชื่อ-นามสกุล</th><th>เบอร์โทร</th><th>อีเมล</th><th>วันที่สมัคร</th><th class="num">ออเดอร์</th><th></th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.customer_id }}</td><td>{{ r.full_name }}</td><td>{{ r.phone }}</td>
+      <td>{{ r.email if r.email else '-' }}</td><td>{{ r.joined_date }}</td>
+      <td class="num">{{ r.order_count }}</td>
+      <td class="actions">
+        <a class="btn sec sm" href="{{ url_for('customer_edit', cid=r.customer_id) }}">แก้ไข</a>
+        <form method="post" action="{{ url_for('customer_delete', cid=r.customer_id) }}"
+              onsubmit="return confirm('ลบลูกค้า {{ r.full_name }} ?')">
+          <button class="btn danger sm">ลบ</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

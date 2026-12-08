@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}หมวดหมู่ — Cafe Order System{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">หมวดหมู่เมนู</h1>
+  <a class="btn" href="{{ url_for('category_add') }}">+ เพิ่มหมวดหมู่</a>
+</div>
+<div class="card">
+  <table>
+    <tr><th>ID</th><th>ชื่อหมวดหมู่</th><th class="num">จำนวนเมนู</th><th></th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.category_id }}</td><td>{{ r.category_name }}</td>
+      <td class="num">{{ r.item_count }}</td>
+      <td class="actions">
+        <a class="btn sec sm" href="{{ url_for('category_edit', cid=r.category_id) }}">แก้ไข</a>
+        <form method="post" action="{{ url_for('category_delete', cid=r.category_id) }}"
+              onsubmit="return confirm('ลบหมวดหมู่ {{ r.category_name }} ?')">
+          <button class="btn danger sm">ลบ</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

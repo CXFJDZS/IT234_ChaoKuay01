@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}ออเดอร์ #{{ order.order_id }} — Cafe Order System{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">ออเดอร์ #{{ order.order_id }}</h1>
+  <div class="actions">
+    <a class="btn sec" href="{{ url_for('orders') }}">← กลับ</a>
+    <a class="btn" href="{{ url_for('order_edit', oid=order.order_id) }}">แก้ไข</a>
+    <form method="post" action="{{ url_for('order_delete', oid=order.order_id) }}"
+          onsubmit="return confirm('ลบออเดอร์นี้ ?')">
+      <button class="btn danger">ลบ</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <table style="max-width:520px">
+    <tr><th>ลูกค้า</th><td>{{ order.full_name }} ({{ order.phone }})</td></tr>
+    <tr><th>วันที่สั่ง</th><td>{{ order.order_date }}</td></tr>
+    <tr><th>การชำระเงิน</th><td>{{ order.payment_method }}</td></tr>
+    <tr><th>สถานะ</th><td><span class="badge b-{{ order.status }}">{{ order.status }}</span></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>รายการสั่ง</h2>
+  <p class="hint muted">JOIN: order_items + menu_items + categories</p>
+  <table>
+    <tr><th>เมนู</th><th>หมวด</th><th class="num">ราคา/หน่วย</th><th class="num">จำนวน</th><th class="num">รวม</th></tr>
+    {% for l in lines %}
+    <tr>
+      <td>{{ l.item_name }}</td><td>{{ l.category_name }}</td>
+      <td class="num">{{ "{:,.0f}".format(l.unit_price) }} ฿</td>
+      <td class="num">{{ l.quantity }}</td>
+      <td class="num">{{ "{:,.0f}".format(l.line_total) }} ฿</td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <th colspan="4" class="num">ยอดรวมทั้งหมด</th>
+      <th class="num">{{ "{:,.0f}".format(total) }} ฿</th>
+    </tr>
+  </table>
+</div>
+{% endblock %}

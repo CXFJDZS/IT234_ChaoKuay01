@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Cafe Order System{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="card stat"><div class="n">{{ stats.orders }}</div><div class="l">ออเดอร์ทั้งหมด</div></div>
+  <div class="card stat"><div class="n">{{ "{:,.0f}".format(stats.revenue) }} ฿</div><div class="l">ยอดขายรวม (ไม่รวมที่ยกเลิก)</div></div>
+  <div class="card stat"><div class="n">{{ stats.menu }}</div><div class="l">เมนูทั้งหมด</div></div>
+  <div class="card stat"><div class="n">{{ stats.customers }}</div><div class="l">ลูกค้า</div></div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>เมนูขายดี Top 5</h2>
+    <p class="hint muted">JOIN: order_items + menu_items + categories + orders</p>
+    <table>
+      <tr><th>เมนู</th><th>หมวด</th><th class="num">จำนวน</th><th class="num">ยอดขาย</th></tr>
+      {% for r in top_items %}
+      <tr>
+        <td>{{ r.item_name }}</td><td>{{ r.category_name }}</td>
+        <td class="num">{{ r.total_qty }}</td>
+        <td class="num">{{ "{:,.0f}".format(r.total_sales) }} ฿</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>ยอดขายแยกตามหมวดหมู่</h2>
+    <p class="hint muted">JOIN: order_items + menu_items + categories + orders</p>
+    {% for r in by_category %}
+    <div class="bar-row">
+      <div class="lab">{{ r.category_name }}</div>
+      <div class="bar-track"><div class="bar-fill" style="width: {{ (r.total_sales / max_sales * 100) | round(1) }}%"></div></div>
+      <div class="val">{{ "{:,.0f}".format(r.total_sales) }} ฿</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar" style="margin-bottom:6px">
+    <h2 style="margin:0">ออเดอร์ล่าสุด</h2>
+    <a class="btn sm" href="{{ url_for('orders') }}">ดูทั้งหมด</a>
+  </div>
+  <p class="hint muted">JOIN: orders + customers + order_items</p>
+  <table>
+    <tr><th>#</th><th>วันที่</th><th>ลูกค้า</th><th>สถานะ</th><th class="num">ยอดรวม</th></tr>
+    {% for o in recent_orders %}
+    <tr>
+      <td><a href="{{ url_for('order_detail', oid=o.order_id) }}">#{{ o.order_id }}</a></td>
+      <td>{{ o.order_date }}</td><td>{{ o.full_name }}</td>
+      <td><span class="badge b-{{ o.status }}">{{ o.status }}</span></td>
+      <td class="num">{{ "{:,.0f}".format(o.total) }} ฿</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

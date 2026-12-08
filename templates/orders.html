@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}ออเดอร์ — Cafe Order System{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">ออเดอร์</h1>
+  <a class="btn" href="{{ url_for('order_add') }}">+ สร้างออเดอร์</a>
+</div>
+<div class="card">
+  <p class="hint muted">JOIN: orders + customers + order_items</p>
+  <table>
+    <tr><th>#</th><th>วันที่</th><th>ลูกค้า</th><th>ชำระเงิน</th><th>สถานะ</th><th class="num">จำนวนชิ้น</th><th class="num">ยอดรวม</th><th></th></tr>
+    {% for o in rows %}
+    <tr>
+      <td><a href="{{ url_for('order_detail', oid=o.order_id) }}">#{{ o.order_id }}</a></td>
+      <td>{{ o.order_date }}</td><td>{{ o.full_name }}</td><td>{{ o.payment_method }}</td>
+      <td><span class="badge b-{{ o.status }}">{{ o.status }}</span></td>
+      <td class="num">{{ o.total_qty }}</td>
+      <td class="num">{{ "{:,.0f}".format(o.total) }} ฿</td>
+      <td class="actions">
+        <a class="btn sm" href="{{ url_for('order_detail', oid=o.order_id) }}">ดู</a>
+        <a class="btn sec sm" href="{{ url_for('order_edit', oid=o.order_id) }}">แก้ไข</a>
+        <form method="post" action="{{ url_for('order_delete', oid=o.order_id) }}"
+              onsubmit="return confirm('ลบออเดอร์ #{{ o.order_id }} ?')">
+          <button class="btn danger sm">ลบ</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

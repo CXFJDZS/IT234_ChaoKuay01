@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ 'แก้ไข' if cat else 'เพิ่ม' }}หมวดหมู่ — Cafe Order System{% endblock %}
+{% block content %}
+<h1>{{ 'แก้ไข' if cat else 'เพิ่ม' }}หมวดหมู่</h1>
+<div class="card form-narrow">
+  <form method="post">
+    <label for="category_name">ชื่อหมวดหมู่ <span class="hint">(ห้ามซ้ำ)</span></label>
+    <input type="text" id="category_name" name="category_name" required
+           value="{{ cat.category_name if cat else '' }}">
+    <p style="margin-top:18px">
+      <button class="btn">บันทึก</button>
+      <a class="btn sec" href="{{ url_for('categories') }}">ยกเลิก</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

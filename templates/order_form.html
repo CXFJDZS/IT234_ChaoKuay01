@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ 'แก้ไข' if editing else 'สร้าง' }}ออเดอร์ — Cafe Order System{% endblock %}
+{% block content %}
+<h1>{{ ('แก้ไขออเดอร์ #' ~ order.order_id) if editing else 'สร้างออเดอร์ใหม่' }}</h1>
+<form method="post">
+  <div class="card">
+    <div class="grid g4">
+      <div>
+        <label for="customer_id">ลูกค้า <span class="hint">(FK → customers)</span></label>
+        <select id="customer_id" name="customer_id" required>
+          <option value="">-- เลือกลูกค้า --</option>
+          {% for c in customers %}
+          <option value="{{ c.customer_id }}" {{ 'selected' if order.customer_id == c.customer_id }}>{{ c.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="order_date">วันที่สั่ง</label>
+        <input type="date" id="order_date" name="order_date" value="{{ order.order_date }}" required>
+      </div>
+      <div>
+        <label for="status">สถานะ</label>
+        <select id="status" name="status">
+          {% for s in statuses %}<option {{ 'selected' if order.status == s }}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="payment_method">ชำระเงิน</label>
+        <select id="payment_method" name="payment_method">
+          {% for p in payments %}<option {{ 'selected' if order.payment_method == p }}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>รายการเมนู <span class="hint">(ใส่จำนวนเฉพาะเมนูที่ต้องการ — ปล่อย 0 = ไม่สั่ง)</span></h2>
+    <table>
+      <tr><th>เมนู</th><th>หมวด</th><th class="num">ราคา</th><th class="num">จำนวน</th></tr>
+      {% for m in items %}
+      {% set q = existing_qty.get(m.item_id, 0) %}
+      {% if m.is_available or q > 0 %}
+      <tr>
+        <td>{{ m.item_name }}{% if not m.is_available %} <span class="badge b-no">ปิดขาย</span>{% endif %}</td>
+        <td>{{ m.category_name }}</td>
+        <td class="num">{{ "{:,.0f}".format(m.price) }} ฿</td>
+        <td class="num"><input type="number" class="qty" name="qty_{{ m.item_id }}" min="0" max="99" value="{{ q }}"></td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </table>
+  </div>
+
+  <button class="btn">บันทึกออเดอร์</button>
+  <a class="btn sec" href="{{ url_for('orders') }}">ยกเลิก</a>
+</form>
+{% endblock %}

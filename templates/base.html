@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cafe Order System{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #faf6f1; --card: #ffffff; --ink: #2b2118; --muted: #7a6a5b;
+      --brand: #6f4e37; --brand-d: #523826; --accent: #c8935a;
+      --line: #eadfd3; --ok: #2e7d4f; --err: #b3372f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", "Noto Sans Thai", Tahoma, sans-serif;
+           background: var(--bg); color: var(--ink); line-height: 1.5; }
+    header { background: var(--brand); color: #fff; }
+    .bar { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex;
+           align-items: center; gap: 20px; flex-wrap: wrap; }
+    .logo { font-weight: 700; font-size: 1.15rem; padding: 14px 0; }
+    nav a { color: #f1e4d6; text-decoration: none; padding: 16px 10px; display: inline-block; }
+    nav a:hover, nav a.active { background: var(--brand-d); color: #fff; }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 16px 48px; }
+    h1 { margin: 0 0 16px; font-size: 1.5rem; }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 18px; margin-bottom: 18px; }
+    .grid { display: grid; gap: 16px; }
+    .g4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .stat .n { font-size: 1.8rem; font-weight: 700; color: var(--brand); }
+    .stat .l { color: var(--muted); font-size: .9rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+    th { background: #f5ece2; font-weight: 600; font-size: .9rem; }
+    td.num, th.num { text-align: right; }
+    .btn { display: inline-block; border: 0; cursor: pointer; background: var(--brand);
+           color: #fff; padding: 7px 14px; border-radius: 6px; text-decoration: none;
+           font-size: .9rem; font-family: inherit; }
+    .btn:hover { background: var(--brand-d); }
+    .btn.sec { background: #e9dccd; color: var(--ink); }
+    .btn.sec:hover { background: #dccab7; }
+    .btn.danger { background: var(--err); }
+    .btn.sm { padding: 4px 10px; font-size: .82rem; }
+    .actions { display: flex; gap: 6px; }
+    .actions form { margin: 0; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center;
+               margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; }
+    .flash.success { background: #e3f3e9; color: var(--ok); border: 1px solid #b9dfc7; }
+    .flash.error { background: #fbe7e5; color: var(--err); border: 1px solid #efc2be; }
+    label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: .92rem; }
+    input[type=text], input[type=number], input[type=date], input[type=email], select {
+      width: 100%; padding: 8px 10px; border: 1px solid #d6c7b6; border-radius: 6px;
+      font-size: 1rem; font-family: inherit; background: #fff; }
+    .hint { color: var(--muted); font-size: .82rem; font-weight: 400; }
+    .badge { padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+    .b-Pending { background: #fff1d6; color: #8a5a00; }
+    .b-Preparing { background: #dbeafe; color: #1e4fa3; }
+    .b-Completed { background: #dff3e6; color: var(--ok); }
+    .b-Cancelled { background: #f6dcda; color: var(--err); }
+    .b-yes { background: #dff3e6; color: var(--ok); }
+    .b-no { background: #eee; color: #777; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: .92rem; }
+    .bar-row .lab { width: 110px; flex: none; }
+    .bar-track { flex: 1; background: #f2e8dc; border-radius: 4px; height: 16px; }
+    .bar-fill { background: var(--accent); height: 100%; border-radius: 4px; }
+    .bar-row .val { width: 80px; text-align: right; flex: none; }
+    .muted { color: var(--muted); }
+    .form-narrow { max-width: 520px; }
+    .qty { width: 80px !important; text-align: right; }
+    .off { color: #999; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; padding-bottom: 24px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">☕ Cafe Order System</div>
+    <nav>
+      <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Dashboard</a>
+      <a href="{{ url_for('orders') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('order') }}">ออเดอร์</a>
+      <a href="{{ url_for('menu') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('menu') }}">เมนู</a>
+      <a href="{{ url_for('categories') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('categor') }}">หมวดหมู่</a>
+      <a href="{{ url_for('customers') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('customer') }}">ลูกค้า</a>
+    </nav>
+  </div>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>IT234 Introduction to Database — Mini-Project</footer>
+</body>
+</html>

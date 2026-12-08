@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}เมนู — Cafe Order System{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1 style="margin:0">เมนูอาหาร/เครื่องดื่ม</h1>
+  <a class="btn" href="{{ url_for('menu_add') }}">+ เพิ่มเมนู</a>
+</div>
+<div class="card">
+  <p class="hint muted">JOIN: menu_items + categories</p>
+  <table>
+    <tr><th>ID</th><th>ชื่อเมนู</th><th>หมวดหมู่</th><th class="num">ราคา</th><th>สถานะ</th><th></th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.item_id }}</td><td>{{ r.item_name }}</td><td>{{ r.category_name }}</td>
+      <td class="num">{{ "{:,.0f}".format(r.price) }} ฿</td>
+      <td>{% if r.is_available %}<span class="badge b-yes">พร้อมขาย</span>{% else %}<span class="badge b-no">ปิดขาย</span>{% endif %}</td>
+      <td class="actions">
+        <a class="btn sec sm" href="{{ url_for('menu_edit', iid=r.item_id) }}">แก้ไข</a>
+        <form method="post" action="{{ url_for('menu_delete', iid=r.item_id) }}"
+              onsubmit="return confirm('ลบเมนู {{ r.item_name }} ?')">
+          <button class="btn danger sm">ลบ</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

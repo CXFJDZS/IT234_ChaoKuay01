@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ 'แก้ไข' if editing else 'เพิ่ม' }}เมนู — Cafe Order System{% endblock %}
+{% block content %}
+<h1>{{ 'แก้ไข' if editing else 'เพิ่ม' }}เมนู</h1>
+<div class="card form-narrow">
+  <form method="post">
+    <label for="item_name">ชื่อเมนู <span class="hint">(ห้ามซ้ำ)</span></label>
+    <input type="text" id="item_name" name="item_name" required
+           value="{{ item.item_name if item else '' }}">
+
+    <label for="category_id">หมวดหมู่ <span class="hint">(Foreign Key → categories)</span></label>
+    <select id="category_id" name="category_id" required>
+      <option value="">-- เลือกหมวดหมู่ --</option>
+      {% for c in cats %}
+      <option value="{{ c.category_id }}" {{ 'selected' if item and item.category_id == c.category_id }}>{{ c.category_name }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="price">ราคา (บาท) <span class="hint">(ต้องมากกว่า 0)</span></label>
+    <input type="number" id="price" name="price" min="1" step="0.01" required
+           value="{{ item.price if item and item.price else '' }}">
+
+    <label style="font-weight:400; margin-top:16px">
+      <input type="checkbox" name="is_available" value="1"
+             {{ 'checked' if (not item) or item.is_available }}> พร้อมขาย
+    </label>
+
+    <p style="margin-top:18px">
+      <button class="btn">บันทึก</button>
+      <a class="btn sec" href="{{ url_for('menu') }}">ยกเลิก</a>
+    </p>
+  </form>
+</div>
+{% endblock %}
